@@ -15,17 +15,15 @@ import GradientWaves from '../components/GradientWaves.jsx';
  */
 export function ConnectivitySection() {
   const sectionRef = useRef(null);
-  const [wavesEnabled, setWavesEnabled] = useState(false);
+  const [isMobileViewport, setIsMobileViewport] = useState(false);
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
       return undefined;
     }
 
-    const mq = window.matchMedia(
-      '(min-width: 768px) and (hover: hover) and (prefers-reduced-motion: no-preference)',
-    );
-    const sync = () => setWavesEnabled(Boolean(mq.matches));
+    const mq = window.matchMedia('(max-width: 767px)');
+    const sync = () => setIsMobileViewport(Boolean(mq.matches));
     sync();
     mq.addEventListener('change', sync);
     return () => mq.removeEventListener('change', sync);
@@ -119,28 +117,29 @@ export function ConnectivitySection() {
       aria-labelledby="location-heading"
       className="relative overflow-hidden bg-[#141514] py-24 text-[#F4F1EA] sm:py-32 lg:py-40"
     >
-      {/* React Bits GradientWaves — Dusk Preset (Desktop non-reduced-motion only; decorative & pointer-events none) */}
-      {wavesEnabled && (
-        <div
-          aria-hidden="true"
-          data-testid="connectivity-waves-layer"
-          className="pointer-events-none absolute inset-0 z-0 h-full w-full overflow-hidden"
-        >
-          <GradientWaves
-            waveColor="#FF9FFC"
-            amplitude={2.5}
-            swell={35}
-            lightAngle={120}
-            speed={0.4}
-            opacity={0.82}
-            brightness={0.88}
-            intro={false}
-            mouseInteraction={false}
-            swellOnClick={false}
-            className="h-full w-full"
-          />
-        </div>
-      )}
+      {/* React Bits GradientWaves — Dusk Preset across desktop, tablet, mobile, and settled reduced motion */}
+      <div
+        aria-hidden="true"
+        data-testid="connectivity-waves-layer"
+        className="pointer-events-none absolute inset-0 z-0 h-full w-full overflow-hidden"
+      >
+        <GradientWaves
+          waveColor="#FF9FFC"
+          amplitude={isMobileViewport ? 2.25 : 2.5}
+          swell={isMobileViewport ? 32 : 35}
+          waveScale={isMobileViewport ? 0.72 : 0.6}
+          lightAngle={120}
+          speed={isMobileViewport ? 0.28 : 0.4}
+          opacity={isMobileViewport ? 0.84 : 0.82}
+          brightness={0.88}
+          quality={isMobileViewport ? 'low' : 'medium'}
+          dpr={isMobileViewport ? 1.25 : 1.5}
+          intro={false}
+          mouseInteraction={false}
+          swellOnClick={false}
+          className="h-full w-full"
+        />
+      </div>
 
       <div className="relative z-10 mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-12">
         {/* Dramatic Atmospheric Headline Band */}

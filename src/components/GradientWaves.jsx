@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 const ROOT = 'relative h-full w-full overflow-hidden';
 const CANVAS = 'absolute inset-0 block h-full w-full';
@@ -616,6 +616,7 @@ export default function GradientWaves({
   );
   const settingsRef = useRef(settings);
   const wakeRef = useRef(null);
+  const [webglUnsupported, setWebglUnsupported] = useState(false);
 
   useEffect(() => {
     settingsRef.current = settings;
@@ -632,12 +633,21 @@ export default function GradientWaves({
     const renderer = createWaveRenderer(canvas, settingsRef, prefersReduced);
     if (!renderer) {
       canvas.remove();
+      setWebglUnsupported(true);
       return undefined;
     }
+    setWebglUnsupported(false);
     wakeRef.current = renderer.wake;
     let visible = false;
     const sync = () => renderer.setVisible(visible && !document.hidden);
     const measure = () => renderer.resize(container.clientWidth, container.clientHeight, window.devicePixelRatio || 1);
+
+    const onContextLost = event => {
+      event.preventDefault();
+      renderer.setVisible(false);
+      setWebglUnsupported(true);
+    };
+    canvas.addEventListener('webglcontextlost', onContextLost);
 
     const local = event => {
       const rect = container.getBoundingClientRect();
@@ -670,16 +680,32 @@ export default function GradientWaves({
       typeof IntersectionObserver === 'function'
         ? new IntersectionObserver(entries => {
             visible = entries.some(entry => entry.isIntersecting);
+            if (visible) measure();
             sync();
           })
         : null;
-    visibility?.observe(container);
+    if (visibility) {
+      visibility.observe(container);
+    } else {
+      visible = true;
+      sync();
+    }
     const sizes =
       typeof ResizeObserver === 'function'
         ? new ResizeObserver(measure)
         : null;
     sizes?.observe(container);
     measure();
+
+    const mqReduced =
+      typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : null;
+    const onMotionPrefChange = () => renderer.wake();
+    mqReduced?.addEventListener('change', onMotionPrefChange);
+
+    window.addEventListener('resize', measure, { passive: true });
+    window.addEventListener('orientationchange', measure);
     document.addEventListener('visibilitychange', sync);
     window.addEventListener('pointermove', onMove, { passive: true });
     window.addEventListener('pointerdown', onDown);
@@ -688,6 +714,10 @@ export default function GradientWaves({
     return () => {
       renderer.dispose();
       wakeRef.current = null;
+      canvas.removeEventListener('webglcontextlost', onContextLost);
+      mqReduced?.removeEventListener('change', onMotionPrefChange);
+      window.removeEventListener('resize', measure);
+      window.removeEventListener('orientationchange', measure);
       document.removeEventListener('visibilitychange', sync);
       visibility?.disconnect();
       sizes?.disconnect();
@@ -698,5 +728,19 @@ export default function GradientWaves({
     };
   }, []);
 
-  return <div ref={containerRef} className={[ROOT, className].filter(Boolean).join(' ')} style={style} />;
+  return (
+    <div ref={containerRef} className={[ROOT, className].filter(Boolean).join(' ')} style={style}>
+      {webglUnsupported && (
+        <div
+          data-testid="gradient-waves-fallback"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(125% 70% at 80% 78%, rgba(255, 159, 252, 0.34) 0%, rgba(82, 39, 255, 0.38) 38%, rgba(20, 21, 20, 0) 74%), radial-gradient(95% 65% at 15% 62%, rgba(82, 39, 255, 0.28) 0%, rgba(20, 21, 20, 0) 68%)',
+          }}
+        />
+      )}
+    </div>
+  );
 }
