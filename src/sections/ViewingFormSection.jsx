@@ -398,19 +398,8 @@ export function ViewingFormSection({
                 </AnimatePresence>
               </div>
 
-              {/* Submit Action & Configuration Notice */}
-              <div className="space-y-5 pt-2">
-                {!recipientStatus.isValid && (
-                  <p
-                    data-testid="whatsapp-config-notice"
-                    className="border-l-2 border-[#9A7B56] pl-4 text-xs leading-relaxed text-[#6B665E]"
-                  >
-                    Live WhatsApp transmission is inactive in this concept demo (
-                    <span className="font-mono text-[#1A1B1A]">VITE_WHATSAPP_NUMBER</span> not configured).
-                    Form validation remains active and does not open or store external links.
-                  </p>
-                )}
-
+              {/* Submit Action */}
+              <div className="pt-2">
                 <div className="flex flex-wrap items-center justify-between gap-5">
                   <button
                     type="submit"
@@ -444,7 +433,7 @@ export function ViewingFormSection({
                       animate={{ opacity: 1, y: 0 }}
                       exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0 }}
                       transition={feedbackTransition}
-                      className="border-t border-[#9A7B56]/60 pt-4 text-sm leading-relaxed text-[#1A1B1A]"
+                      className="mt-5 border-t border-[#9A7B56]/60 pt-4 text-sm leading-relaxed text-[#1A1B1A]"
                     >
                       {statusFeedback.text}
                     </motion.div>

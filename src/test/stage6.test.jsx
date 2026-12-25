@@ -32,7 +32,8 @@ describe('KORA ALIBAUG Stage 6 — Confidential Dossier & Private Viewing', () =
     expect(
       screen.getByText(/Begin a private conversation about your preferred residence at Kora Alibaug/i),
     ).toBeTruthy();
-    expect(screen.getByTestId('whatsapp-config-notice')).toBeTruthy();
+    expect(screen.queryByTestId('whatsapp-config-notice')).toBeNull();
+    expect(screen.queryByText(/Live WhatsApp transmission is inactive/i)).toBeNull();
     expect(
       screen.getByText(/fictional luxury real-estate portfolio demonstration/i),
     ).toBeTruthy();
