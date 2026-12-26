@@ -121,18 +121,20 @@ describe('KORA ALIBAUG — Refinement: No Scrolling Object, High-Contrast Reticl
     expect(screen.getByRole('img').getAttribute('src')).toBe('/images/hero-villa-pool.webp');
   });
 
-  it('mounts decorative Dusk GradientWaves inside ConnectivitySection across desktop, mobile, and reduced-motion with non-blank fallback when WebGL is unavailable', () => {
+  it('mounts Coastal Stone & Teak GradientWaves inside ConnectivitySection across desktop, mobile, and reduced-motion without purple colors', () => {
     // Desktop
     mockMediaQueries((q) => !q.includes('max-width: 767px'));
     render(<ConnectivitySection />);
     const waveLayer = screen.getByTestId('connectivity-waves-layer');
     expect(waveLayer.getAttribute('aria-hidden')).toBe('true');
     expect(waveLayer.className).toContain('pointer-events-none');
-    expect(screen.getByTestId('gradient-waves-fallback')).toBeTruthy();
+    const fallback = screen.getByTestId('gradient-waves-fallback');
+    expect(fallback.style.background).not.toContain('255, 159, 252');
+    expect(fallback.style.background).not.toContain('82, 39, 255');
 
     cleanup();
 
-    // Mobile & reduced-motion also mount the Dusk wave layer rather than hiding the background
+    // Mobile & reduced-motion also mount the coastal wave layer cleanly
     mockMediaQueries((q) => q.includes('max-width: 767px') || q === '(prefers-reduced-motion: reduce)');
     render(<ConnectivitySection />);
     const mobileLayer = screen.getByTestId('connectivity-waves-layer');

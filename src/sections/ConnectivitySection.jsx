@@ -10,7 +10,7 @@ import GradientWaves from '../components/GradientWaves.jsx';
 
 /**
  * Section 5: Deep Basalt (#141514) Atmospheric Connectivity & Access (#location).
- * Features React Bits GradientWaves (Dusk preset) in the background
+ * Features React Bits GradientWaves in the Coastal Stone & Teak palette
  * and React Bits FocusLens on the twilight architectural plate.
  */
 export function ConnectivitySection() {
@@ -117,21 +117,27 @@ export function ConnectivitySection() {
       aria-labelledby="location-heading"
       className="relative overflow-hidden bg-[#141514] py-24 text-[#F4F1EA] sm:py-32 lg:py-40"
     >
-      {/* React Bits GradientWaves — Dusk Preset across desktop, tablet, mobile, and settled reduced motion */}
+      {/* React Bits GradientWaves — Coastal Stone & Teak Palette across desktop, tablet, mobile, and settled reduced motion */}
       <div
         aria-hidden="true"
         data-testid="connectivity-waves-layer"
         className="pointer-events-none absolute inset-0 z-0 h-full w-full overflow-hidden"
       >
         <GradientWaves
-          waveColor="#FF9FFC"
+          shadowColor="#141514"
+          horizonColor="#292823"
+          sandColor="#9C8C75"
+          accentColor="#9A7653"
+          waveColor="#BDAE96"
+          crestColor="#E7D9C3"
           amplitude={isMobileViewport ? 2.25 : 2.5}
           swell={isMobileViewport ? 32 : 35}
           waveScale={isMobileViewport ? 0.72 : 0.6}
           lightAngle={120}
           speed={isMobileViewport ? 0.28 : 0.4}
-          opacity={isMobileViewport ? 0.84 : 0.82}
-          brightness={0.88}
+          opacity={isMobileViewport ? 0.88 : 0.86}
+          brightness={0.94}
+          sheen={0}
           quality={isMobileViewport ? 'low' : 'medium'}
           dpr={isMobileViewport ? 1.25 : 1.5}
           intro={false}

@@ -38,6 +38,10 @@ uniform float uGrain;
 uniform vec3 uHorizon;
 uniform vec3 uWave;
 uniform vec3 uCrest;
+uniform vec3 uShadow;
+uniform vec3 uSand;
+uniform vec3 uAccent;
+uniform float uCustomPalette;
 uniform vec3 uBackground;
 uniform float uOpaque;
 uniform float uLight;
@@ -144,10 +148,26 @@ void main() {
   float haze = 1.0 - exp(-dist / (uFogDepth * 5.0));
   float fade = 1.0 - smoothstep(0.35, 1.0, haze);
   if (uLight < 0.5) {
-    vec3 lit = mix(uHorizon * 0.18, body, lightness) + uCrest * sheen;
-    lit = mix(lit, uHorizon, rim * 0.15 * uRelief);
-    col = mix(lit, uHorizon, smoothstep(0.0, 1.0, haze)) * 0.85 * uBrightness;
-    alpha = fade;
+    if (uCustomPalette > 0.5) {
+      float sharpLight = pow(clamp(lightness, 0.0, 1.0), 1.52);
+      float crestCurve = smoothstep(0.42, 0.98, crest);
+      float contourBias = clamp(sharpLight * 0.70 + crestCurve * 0.34, 0.0, 1.0);
+
+      vec3 stoneDepth = mix(uShadow, uHorizon, smoothstep(0.05, 0.36, contourBias));
+      vec3 sandSlope = mix(stoneDepth, uSand, smoothstep(0.28, 0.62, contourBias) * 0.68);
+      float teakBand = smoothstep(0.26, 0.52, contourBias) * (1.0 - smoothstep(0.56, 0.82, contourBias));
+      vec3 withTeak = mix(sandSlope, uAccent, teakBand * 0.38);
+      vec3 limestonePeak = mix(uWave, uCrest, smoothstep(0.68, 0.96, contourBias));
+      vec3 lit = mix(withTeak, limestonePeak, smoothstep(0.50, 0.92, contourBias));
+      lit = mix(lit, uShadow, rim * 0.35 * uRelief);
+      col = mix(lit, uHorizon * 0.72, smoothstep(0.0, 0.92, haze)) * uBrightness;
+      alpha = fade;
+    } else {
+      vec3 lit = mix(uHorizon * 0.18, body, lightness) + uCrest * sheen;
+      lit = mix(lit, uHorizon, rim * 0.15 * uRelief);
+      col = mix(lit, uHorizon, smoothstep(0.0, 1.0, haze)) * 0.85 * uBrightness;
+      alpha = fade;
+    }
   } else {
     vec3 hue = mix(uHorizon, body, 0.35 + 0.65 * lightness);
     float density = mix(0.16, 0.9, 1.0 - lightness);
@@ -292,6 +312,10 @@ function createWaveRenderer(canvas, settingsRef, isReduced) {
     'uHorizon',
     'uWave',
     'uCrest',
+    'uShadow',
+    'uSand',
+    'uAccent',
+    'uCustomPalette',
     'uBackground',
     'uOpaque',
     'uLight',
@@ -379,6 +403,10 @@ function createWaveRenderer(canvas, settingsRef, isReduced) {
     gl.uniform3fv(u.uHorizon, s.horizon);
     gl.uniform3fv(u.uWave, s.wave);
     gl.uniform3fv(u.uCrest, s.crest);
+    gl.uniform3fv(u.uShadow, s.shadow);
+    gl.uniform3fv(u.uSand, s.sand);
+    gl.uniform3fv(u.uAccent, s.accent);
+    gl.uniform1f(u.uCustomPalette, s.customPalette ? 1 : 0);
     const paperColor = s.paper ?? [0, 0, 0];
     gl.uniform3f(u.uBackground, paperColor[0], paperColor[1], paperColor[2]);
     gl.uniform1f(u.uOpaque, s.paper ? 1 : 0);
@@ -515,6 +543,9 @@ export default function GradientWaves({
   horizonColor = '#5227FF',
   waveColor = '#FF9FFC',
   crestColor = '#FFFFFF',
+  shadowColor = null,
+  sandColor = null,
+  accentColor = null,
   backgroundColor = 'transparent',
   lightMode = false,
   speed = 0.4,
@@ -548,6 +579,10 @@ export default function GradientWaves({
   const horizon = useMemo(() => parseColor(horizonColor, [0.32, 0.15, 1]) ?? [0.32, 0.15, 1], [horizonColor]);
   const wave = useMemo(() => parseColor(waveColor, [1, 0.62, 0.99]) ?? [1, 0.62, 0.99], [waveColor]);
   const crest = useMemo(() => parseColor(crestColor, [1, 1, 1]) ?? [1, 1, 1], [crestColor]);
+  const shadow = useMemo(() => parseColor(shadowColor, [0.08, 0.082, 0.078]) ?? [0.08, 0.082, 0.078], [shadowColor]);
+  const sand = useMemo(() => parseColor(sandColor, [0.61, 0.55, 0.46]) ?? [0.61, 0.55, 0.46], [sandColor]);
+  const accent = useMemo(() => parseColor(accentColor, [0.6, 0.46, 0.33]) ?? [0.6, 0.46, 0.33], [accentColor]);
+  const customPalette = Boolean(shadowColor || sandColor || accentColor);
   const paper = useMemo(() => parseColor(backgroundColor, null), [backgroundColor]);
 
   const settings = useMemo(
@@ -555,6 +590,10 @@ export default function GradientWaves({
       horizon,
       wave,
       crest,
+      shadow,
+      sand,
+      accent,
+      customPalette,
       paper,
       lightMode,
       speed,
@@ -586,6 +625,10 @@ export default function GradientWaves({
       horizon,
       wave,
       crest,
+      shadow,
+      sand,
+      accent,
+      customPalette,
       paper,
       lightMode,
       speed,
@@ -728,6 +771,9 @@ export default function GradientWaves({
     };
   }, []);
 
+  const rgba = (rgb, alpha) =>
+    `rgba(${Math.round(rgb[0] * 255)}, ${Math.round(rgb[1] * 255)}, ${Math.round(rgb[2] * 255)}, ${alpha})`;
+
   return (
     <div ref={containerRef} className={[ROOT, className].filter(Boolean).join(' ')} style={style}>
       {webglUnsupported && (
@@ -736,8 +782,9 @@ export default function GradientWaves({
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
           style={{
-            background:
-              'radial-gradient(125% 70% at 80% 78%, rgba(255, 159, 252, 0.34) 0%, rgba(82, 39, 255, 0.38) 38%, rgba(20, 21, 20, 0) 74%), radial-gradient(95% 65% at 15% 62%, rgba(82, 39, 255, 0.28) 0%, rgba(20, 21, 20, 0) 68%)',
+            background: customPalette
+              ? `radial-gradient(120% 72% at 82% 76%, ${rgba(wave, 0.24)} 0%, ${rgba(accent, 0.22)} 34%, ${rgba(horizon, 0.36)} 62%, ${rgba(shadow, 0)} 86%), radial-gradient(95% 65% at 16% 64%, ${rgba(horizon, 0.38)} 0%, ${rgba(shadow, 0)} 72%)`
+              : `radial-gradient(125% 70% at 80% 78%, ${rgba(wave, 0.34)} 0%, ${rgba(horizon, 0.38)} 38%, rgba(20, 21, 20, 0) 74%), radial-gradient(95% 65% at 15% 62%, ${rgba(horizon, 0.28)} 0%, rgba(20, 21, 20, 0) 68%)`,
           }}
         />
       )}
