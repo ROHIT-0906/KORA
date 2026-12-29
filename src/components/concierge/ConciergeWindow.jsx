@@ -124,28 +124,23 @@ export default function ConciergeWindow({
       exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.99 }}
       transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.34, ease: MOTION_EASE_CSS }}
       style={mobileViewportHeight ? { height: `${mobileViewportHeight}px` } : undefined}
-      className="fixed inset-0 z-50 flex h-[100dvh] w-full flex-col overflow-hidden border-[#D8D2C7] bg-[#F4F1EA] text-[#1A1B1A] shadow-[0_20px_54px_rgba(20,21,20,0.22)] sm:inset-auto sm:bottom-[5.25rem] sm:right-7 sm:h-[min(640px,calc(100dvh-7.25rem))] sm:w-[min(416px,calc(100vw-3rem))] sm:border"
+      className="fixed inset-0 z-50 flex h-[100dvh] w-full flex-col overflow-hidden border-[#D8D2C7] bg-[#F4F1EA] text-[#1A1B1A] shadow-[0_20px_54px_rgba(20,21,20,0.22)] sm:inset-auto sm:bottom-[5.25rem] sm:right-7 sm:h-[min(580px,calc(100dvh-7.25rem))] sm:w-[min(416px,calc(100vw-3rem))] sm:border"
     >
       {/* Polite screen reader live announcement for assistant responses */}
       <div className="sr-only" aria-live="polite" role="status">
         {announcement}
       </div>
 
-      {/* Editorial Header */}
-      <header className="shrink-0 border-b border-[#D8D2C7] bg-[#F4F1EA] px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-3.5">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <div className="flex items-baseline gap-2.5">
-              <span className="font-display text-xl font-normal tracking-[0.2em] text-[#1A1B1A]">
-                KORA
-              </span>
-              <span id="kora-concierge-title" className="font-display text-lg font-light text-[#1A1B1A]">
-                AI Concierge
-              </span>
-            </div>
-            <p className="tech-label mt-0.5 text-[10px] tracking-[0.18em] text-[#6B665E]">
-              Private Estate Assistance
-            </p>
+      {/* Minimal Header */}
+      <header className="shrink-0 border-b border-[#D8D2C7] bg-[#F4F1EA] px-6 pt-[max(0.875rem,env(safe-area-inset-top))] pb-3.5">
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-baseline gap-2.5">
+            <span className="font-display text-xl font-normal tracking-[0.2em] text-[#1A1B1A]">
+              KORA
+            </span>
+            <span id="kora-concierge-title" className="font-display text-lg font-light text-[#1A1B1A]">
+              AI Concierge
+            </span>
           </div>
 
           <div className="flex items-center gap-1">
@@ -172,10 +167,6 @@ export default function ConciergeWindow({
             </button>
           </div>
         </div>
-
-        <p className="mt-2.5 border-t border-[#D8D2C7]/70 pt-2 text-[11px] leading-snug text-[#6B665E]">
-          AI portfolio assistant for a fictional demonstration · Messages are processed by an external AI service; avoid sharing personal details.
-        </p>
       </header>
 
       {/* Independent Scrollable Conversation Body (Lenis scroll prevented internally) */}
@@ -183,17 +174,13 @@ export default function ConciergeWindow({
         ref={scrollAreaRef}
         onScroll={handleScroll}
         data-lenis-prevent="true"
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-5"
       >
         {messages.length === 0 ? (
-          <div className="py-1">
-            <p className="tech-label text-[10px] text-[#9A7B56]">Sasawane, Alibaug</p>
-            <h3 className="mt-1.5 font-display text-[1.85rem] font-light leading-[1.08] tracking-[-0.02em] text-[#1A1B1A]">
+          <div className="pt-2">
+            <h3 className="font-display text-[1.95rem] font-light leading-[1.1] tracking-[-0.02em] text-[#1A1B1A]">
               How may I assist you?
             </h3>
-            <p className="mt-2.5 text-[0.875rem] leading-[1.6] text-[#6B665E]">
-              Welcome to Kora Alibaug. I can help you explore our residences, compare architectural details and request a private viewing.
-            </p>
             <SuggestedQuestions
               disabled={isLoading}
               onSelect={(q) => {

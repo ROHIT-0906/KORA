@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, cleanup, within } from '@testing-library/react';
 import App from '../App.jsx';
 
 if (typeof globalThis.ResizeObserver === 'undefined') {
@@ -68,9 +68,19 @@ describe('KORA Concierge — UI Integration, Navigation, Form Preservation & Fal
     const dialog = await screen.findByTestId('concierge-window', {}, { timeout: 5000 });
     expect(dialog).toBeTruthy();
     expect(screen.getByText('How may I assist you?')).toBeTruthy();
-    expect(screen.getByText(/Private Estate Assistance/i)).toBeTruthy();
-    expect(screen.getByText(/AI portfolio assistant for a fictional demonstration/i)).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Compare all three villas/i })).toBeTruthy();
+    expect(screen.queryByText(/Private Estate Assistance/i)).toBeNull();
+    expect(screen.queryByText(/AI portfolio assistant for a fictional demonstration/i)).toBeNull();
+    expect(within(dialog).queryByText(/Sasawane, Alibaug/i)).toBeNull();
+    expect(screen.queryByText(/Welcome to Kora Alibaug/i)).toBeNull();
+    expect(screen.queryByText(/Suggested Inquiries/i)).toBeNull();
+    expect(screen.queryByText(/Enter to send/i)).toBeNull();
+
+    expect(screen.getByPlaceholderText('Ask Kora anything...')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Explore Residences$/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Compare Villas$/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Find My Villa$/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Location & Connectivity$/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Request Private Viewing$/i })).toBeTruthy();
 
     const composer = screen.getByLabelText(/Ask KORA Concierge a question/i);
     const sendButton = screen.getByRole('button', { name: /Send message/i });
@@ -217,7 +227,7 @@ describe('KORA Concierge — UI Integration, Navigation, Form Preservation & Fal
     // Ask Concierge and activate Request Private Viewing for Grove Residence
     fireEvent.click(screen.getByTestId('concierge-launcher'));
     await screen.findByTestId('concierge-window', {}, { timeout: 5000 });
-    fireEvent.click(screen.getByRole('button', { name: /Explore the residences/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Explore Residences$/i }));
 
     const card = await screen.findByTestId('concierge-card-grove');
     const buttons = card.querySelectorAll('button');
@@ -257,14 +267,14 @@ describe('KORA Concierge — UI Integration, Navigation, Form Preservation & Fal
     fireEvent.click(screen.getByTestId('concierge-launcher'));
     await screen.findByTestId('concierge-window', {}, { timeout: 5000 });
 
-    fireEvent.click(screen.getByRole('button', { name: /Compare all three villas/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Compare Villas$/i }));
 
     const errorPanel = await screen.findByTestId('concierge-error-panel');
     expect(errorPanel.textContent).toContain('AI assistance is temporarily unavailable');
 
-    const compareFallbackBtn = screen.getByRole('button', { name: /^Compare Villas$/i });
-    expect(screen.getByRole('button', { name: /^Explore Residences$/i })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /^Private Viewing$/i })).toBeTruthy();
+    const compareFallbackBtn = within(errorPanel).getByRole('button', { name: /^Compare Villas$/i });
+    expect(within(errorPanel).getByRole('button', { name: /^Explore Residences$/i })).toBeTruthy();
+    expect(within(errorPanel).getByRole('button', { name: /^Private Viewing$/i })).toBeTruthy();
 
     fireEvent.click(compareFallbackBtn);
     await waitFor(() => {

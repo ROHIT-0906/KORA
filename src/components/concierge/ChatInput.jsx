@@ -18,7 +18,6 @@ export function ChatInput({
   const textareaRef = forwardedInputRef ?? localRef;
 
   const trimmed = draft.trim();
-  const remaining = MAX_LENGTH - draft.length;
 
   const resizeTextarea = (el) => {
     if (!el) return;
@@ -47,9 +46,9 @@ export function ChatInput({
   return (
     <form
       onSubmit={handleSubmit}
-      className="shrink-0 border-t border-[#D8D2C7] bg-[#F4F1EA] px-4 pt-3 pb-[max(0.875rem,env(safe-area-inset-bottom))]"
+      className="shrink-0 border-t border-[#D8D2C7] bg-[#F4F1EA] px-5 py-3 pb-[max(0.875rem,env(safe-area-inset-bottom))]"
     >
-      <div className="flex items-end gap-2 border-b border-[#D8D2C7] pb-2 focus-within:border-[#9A7B56]">
+      <div className="flex items-center gap-3">
         <label htmlFor="kora-concierge-input" className="sr-only">
           Ask KORA Concierge a question
         </label>
@@ -64,8 +63,8 @@ export function ChatInput({
             resizeTextarea(event.target);
           }}
           onKeyDown={handleKeyDown}
-          placeholder="Ask about villas, budget, or viewing..."
-          className="max-h-[108px] min-h-[42px] w-full resize-none bg-transparent py-2 text-[0.9rem] leading-[1.45] text-[#1A1B1A] placeholder:text-[#6B665E]/75 focus:outline-none"
+          placeholder="Ask Kora anything..."
+          className="max-h-[108px] min-h-[44px] w-full resize-none bg-transparent py-2.5 text-[0.9375rem] leading-[1.45] text-[#1A1B1A] placeholder:text-[#6B665E]/75 focus:outline-none"
         />
 
         {isLoading ? (
@@ -86,15 +85,6 @@ export function ChatInput({
           >
             <ArrowUp size={16} strokeWidth={1.5} aria-hidden="true" />
           </button>
-        )}
-      </div>
-
-      <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-[#6B665E]">
-        <span>Enter to send · Shift+Enter for new line</span>
-        {draft.length > 520 && (
-          <span className="font-mono text-[10px]" aria-live="polite">
-            {remaining} chars left
-          </span>
         )}
       </div>
     </form>

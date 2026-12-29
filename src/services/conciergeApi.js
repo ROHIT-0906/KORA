@@ -10,11 +10,11 @@ export const FALLBACK_UNAVAILABLE_TEXT =
   'AI assistance is temporarily unavailable. You can still explore the residences or request a private viewing.';
 
 export const STARTER_QUESTIONS = [
-  'Explore the residences',
-  'Compare all three villas',
-  'Find a villa within my budget',
-  'How do I reach Kora?',
-  'Request a private viewing',
+  { label: 'Explore Residences', prompt: 'Explore Residences' },
+  { label: 'Compare Villas', prompt: 'Compare Villas' },
+  { label: 'Find My Villa', prompt: 'Find a villa within my budget' },
+  { label: 'Location & Connectivity', prompt: 'How do I reach Kora?' },
+  { label: 'Request Private Viewing', prompt: 'Request a private viewing' },
 ];
 
 const CLIENT_TIMEOUT_MS = 18_000;
