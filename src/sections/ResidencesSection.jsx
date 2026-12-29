@@ -11,11 +11,17 @@ import { SplitHeadline } from '../components/SplitHeadline.jsx';
  * Semantic WAI-ARIA tablist paired with Motion AnimatePresence cross-transitions
  * and sliding #9A7B56 Burnished Bronze underline.
  */
-export function ResidencesSection({ onEnquireResidence }) {
-  const [activeId, setActiveId] = useState(RESIDENCES[0].id);
+export function ResidencesSection({
+  activeResidenceId: controlledResidenceId,
+  onSelectResidence,
+  onEnquireResidence,
+}) {
+  const [internalActiveId, setInternalActiveId] = useState(RESIDENCES[0].id);
   const [hasSwitched, setHasSwitched] = useState(false);
   const tabRefs = useRef([]);
   const prefersReducedMotion = useReducedMotion();
+
+  const activeId = controlledResidenceId ?? internalActiveId;
 
   const activeIndex = Math.max(
     0,
@@ -27,7 +33,8 @@ export function ResidencesSection({ onEnquireResidence }) {
     const normalizedIndex = (nextIndex + RESIDENCES.length) % RESIDENCES.length;
     const nextResidence = RESIDENCES[normalizedIndex];
     if (!nextResidence) return;
-    setActiveId(nextResidence.id);
+    setInternalActiveId(nextResidence.id);
+    onSelectResidence?.(nextResidence.id);
     setHasSwitched(true);
     if (shouldFocus) {
       tabRefs.current[normalizedIndex]?.focus();

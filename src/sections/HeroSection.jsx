@@ -136,7 +136,7 @@ export function HeroSection({ onNavigate }) {
             event.preventDefault();
             onNavigate?.('philosophy');
           }}
-          className="hero-scroll-cue group hidden shrink-0 flex-col items-center gap-3 pb-1 text-[#D8D2C7]/85 transition-colors duration-300 hover:text-[#F4F1EA] md:inline-flex"
+          className="hero-scroll-cue group hidden shrink-0 flex-col items-center gap-3 pb-1 text-[#D8D2C7]/85 transition-colors duration-300 hover:text-[#F4F1EA] md:mr-40 md:inline-flex"
         >
           <span className="tech-label text-[10px] tracking-[0.22em]">Scroll</span>
           <span

@@ -4,12 +4,14 @@ import { useGSAP } from '@gsap/react';
 import { RESIDENCES } from './data/residences.js';
 import { usePrefersReducedMotion } from './hooks/usePrefersReducedMotion.js';
 import { useSmoothScroll } from './hooks/useSmoothScroll.js';
+import { useConcierge } from './hooks/useConcierge.js';
 import { gsap, ScrollTrigger } from './motion/gsapAnimations.js';
 import { GSAP_EDITORIAL_EASE, MOTION_DURATIONS } from './motion/tokens.js';
 import { scrollToSection } from './utils/scrollToSection.js';
 import { Navbar } from './components/Navbar.jsx';
 import { Footer } from './components/Footer.jsx';
 import { CustomCursor } from './components/CustomCursor.jsx';
+import { ConciergeLauncher } from './components/concierge/ConciergeLauncher.jsx';
 import { HeroSection } from './sections/HeroSection.jsx';
 import { PhilosophySection } from './sections/PhilosophySection.jsx';
 
@@ -21,11 +23,13 @@ const loadConnectivitySection = () =>
   import('./sections/ConnectivitySection.jsx').then((m) => ({ default: m.ConnectivitySection }));
 const loadViewingFormSection = () =>
   import('./sections/ViewingFormSection.jsx').then((m) => ({ default: m.ViewingFormSection }));
+const loadConciergeWindow = () => import('./components/concierge/ConciergeWindow.jsx');
 
 const ResidencesSection = lazy(loadResidencesSection);
 const MaterialitySection = lazy(loadMaterialitySection);
 const ConnectivitySection = lazy(loadConnectivitySection);
 const ViewingFormSection = lazy(loadViewingFormSection);
+const ConciergeWindow = lazy(loadConciergeWindow);
 
 gsap.registerPlugin(useGSAP);
 
@@ -50,7 +54,24 @@ export default function App() {
   const prefersReducedMotion = usePrefersReducedMotion();
   const lenisRef = useSmoothScroll({ enabled: !prefersReducedMotion });
   const appScopeRef = useRef(null);
+  const launcherRef = useRef(null);
+  const [activeResidenceId, setActiveResidenceId] = useState(RESIDENCES[0].id);
   const [selectedResidenceId, setSelectedResidenceId] = useState(RESIDENCES[0].id);
+  const {
+    isOpen: isConciergeOpen,
+    hasEverOpened: hasOpenedConcierge,
+    messages: conciergeMessages,
+    isLoading: isConciergeLoading,
+    errorState: conciergeError,
+    announcement: conciergeAnnouncement,
+    closeChat: closeConcierge,
+    toggleChat: toggleConcierge,
+    submitMessage: sendConciergePrompt,
+    cancelPending: cancelConciergePending,
+    retryLastMessage: retryConciergePrompt,
+    clearConversation: clearConciergeConversation,
+    showOfflineComparison: showConciergeOfflineComparison,
+  } = useConcierge();
 
   // Warm deferred section chunks once Hero finishes initial paint
   useEffect(() => {
@@ -217,6 +238,36 @@ export default function App() {
     [handleNavigate],
   );
 
+  const handleExploreResidenceFromConcierge = useCallback(
+    (residenceId) => {
+      if (residenceId) {
+        setActiveResidenceId(residenceId);
+      }
+      loadResidencesSection();
+      closeConcierge();
+      handleNavigate('residences');
+    },
+    [closeConcierge, handleNavigate],
+  );
+
+  const handleRequestViewingFromConcierge = useCallback(
+    (residenceId) => {
+      if (residenceId) {
+        setSelectedResidenceId(residenceId);
+      }
+      loadViewingFormSection();
+      closeConcierge();
+      handleNavigate('private-viewing');
+    },
+    [closeConcierge, handleNavigate],
+  );
+
+  const handleExploreLocationFromConcierge = useCallback(() => {
+    loadConnectivitySection();
+    closeConcierge();
+    handleNavigate('location');
+  }, [closeConcierge, handleNavigate]);
+
   return (
     <MotionConfig reducedMotion="user">
       <div id="top" ref={appScopeRef} className="min-h-screen bg-[#F4F1EA] text-[#1A1B1A]">
@@ -233,7 +284,11 @@ export default function App() {
             fallback={<section id="residences" aria-label="The Residences" className="min-h-[820px] bg-[#F4F1EA]" />}
           >
             <LazySectionMount>
-              <ResidencesSection onEnquireResidence={handleEnquireResidence} />
+              <ResidencesSection
+                activeResidenceId={activeResidenceId}
+                onSelectResidence={setActiveResidenceId}
+                onEnquireResidence={handleEnquireResidence}
+              />
             </LazySectionMount>
           </Suspense>
 
@@ -266,6 +321,34 @@ export default function App() {
         </main>
 
         <Footer onNavigate={handleNavigate} />
+
+        <ConciergeLauncher
+          ref={launcherRef}
+          isOpen={isConciergeOpen}
+          onToggle={toggleConcierge}
+        />
+
+        {hasOpenedConcierge && (
+          <Suspense fallback={null}>
+            <ConciergeWindow
+              isOpen={isConciergeOpen}
+              messages={conciergeMessages}
+              isLoading={isConciergeLoading}
+              errorState={conciergeError}
+              announcement={conciergeAnnouncement}
+              onClose={closeConcierge}
+              onSendMessage={sendConciergePrompt}
+              onCancelPending={cancelConciergePending}
+              onRetry={retryConciergePrompt}
+              onClearConversation={clearConciergeConversation}
+              onShowOfflineComparison={showConciergeOfflineComparison}
+              onExploreResidence={handleExploreResidenceFromConcierge}
+              onRequestViewing={handleRequestViewingFromConcierge}
+              onExploreLocation={handleExploreLocationFromConcierge}
+              launcherRef={launcherRef}
+            />
+          </Suspense>
+        )}
       </div>
     </MotionConfig>
   );
